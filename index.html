@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Arodraco</title>
+  </head>
+  <body class="menu-open">
+    <main inert>
+      <header>
+        <h1>Arodraco</h1>
+        <p>Deporte de motor y pulso orbital</p>
+      </header>
+      <div class="arena-shell">
+        <div id="game" tabindex="-1" aria-label="Partido de fútbol con coches"></div>
+        <div class="radar" aria-label="Radar de posiciones en la pista">
+          <span>RADAR</span>
+          <canvas id="radar" width="120" height="180" aria-hidden="true"></canvas>
+        </div>
+        <div class="local-divider" aria-hidden="true"></div><span class="local-label local-label-p1" aria-hidden="true">JUGADOR 1</span><span class="local-label local-label-p2" aria-hidden="true">JUGADOR 2</span>
+        <div class="level-hud" aria-label="Progreso de nivel"><strong id="level-hud-name">NIVEL 1</strong><span id="level-hud-points">0/100 PX</span><div class="level-track"><i id="level-hud-fill"></i></div></div>
+        <button id="pause-button" class="pause-button" type="button" aria-label="Pausar partido">Pausa <kbd>P</kbd></button>
+        <button id="menu-button" class="menu-button" type="button">Menú</button>
+        <button id="audio-toggle-button" class="audio-toggle-button" type="button" aria-label="Silenciar sonido" aria-pressed="false">Sonido</button>
+        <button id="training-pass-button" class="training-pass-button" type="button" hidden>Pase de práctica <kbd>T</kbd></button>
+        <button id="replay-skip-button" class="replay-skip-button" type="button" hidden>REPETICIÓN · Saltar <kbd>Esc</kbd></button>
+        <div class="scoreboard" aria-live="polite">
+          <span class="score blue" id="blue-score" aria-label="Goles de tu equipo">0</span>
+          <span class="time" id="time">3:00</span>
+          <span class="score orange" id="orange-score" aria-label="Goles del rival">0</span>
+        </div>
+        <span id="charged-ball-indicator" class="charged-ball-indicator" role="status" hidden>ÓRBITA DRAGÓN</span>
+        <div id="status" class="status" aria-live="polite"></div>
+        <div id="unlock-notice" class="unlock-notice" role="status" hidden></div>
+        <div id="xp-notice" class="xp-notice" role="status" hidden></div>
+        <div id="hat-trick-badge" class="hat-trick-badge" role="status" hidden><span>✦ TRIPLETE ✦</span><strong>+300 ◈ · +1 CAJA</strong></div>
+        <div id="ritual-hud" class="ritual-hud" role="status" hidden>RITUAL · ARO 1 DE 6 · +80 ◈ POR ACIERTO</div>
+        <button id="power-button" class="power-button" type="button" hidden disabled>PODER EN 10 S <kbd>Q</kbd></button>
+        <div id="power-active" class="power-active" role="status" hidden></div>
+        <div id="match-summary" class="match-summary" hidden></div>
+        <div id="finished-actions" class="finished-actions" hidden>
+          <button id="play-again-button" type="button">Jugar de nuevo</button>
+          <button id="finished-menu-button" type="button">Volver al menú</button>
+        </div>
+        <div class="boost" aria-label="Turbo disponible">
+          <span>TURBO</span>
+          <div class="boost-track"><div id="boost-fill"></div></div>
+          <strong id="boost-number">100</strong>
+        </div>
+        <div class="p2-boost" aria-label="Turbo del jugador 2"><span>P2 TURBO</span><div class="boost-track"><div id="p2-boost-fill"></div></div><strong id="p2-boost-number">100</strong></div>
+        <span id="boost-pickup" class="boost-pickup" aria-live="polite"></span>
+        <span id="pulse-indicator" class="pulse-indicator" aria-live="polite" hidden></span>
+        <span id="p2-pulse-indicator" class="pulse-indicator p2-pulse-indicator" aria-live="polite" hidden></span>
+        <button id="first-person-button" class="first-person-button" type="button" aria-pressed="false">Primera persona <kbd>V</kbd></button>
+        <button id="ball-camera-button" class="ball-camera-button" type="button" aria-pressed="false">Mirar balón <kbd>C</kbd></button>
+        <button id="drift-button" class="drift-button" type="button" aria-label="Mantener pulsado para derrapar">DERRAPAR <kbd>E</kbd></button>
+        <span id="camera-mode" class="camera-mode">Cámara: coche</span>
+      </div>
+      <p class="controls">En suelo: W/S acelerar y frenar, A/D girar, E o Ctrl derrapar · En aire: W/S orientar el morro arriba o abajo, A/D apuntarlo a los lados · Mayús turbo en la dirección del morro · Espacio saltar y doble salto; con una dirección pulsada, el segundo salto emite un pulso que desvía el balón cercano · En Duelo de Poderes, Q o el botón de poder activa la habilidad disponible · V primera persona · C o «Mirar balón» fija la vista en el balón · B recolocar balón en entrenamiento · T lanzar un pase de práctica · M sonido · P o Esc pausa · R reiniciar. En 2 jugadores, J2 usa flechas, Intro, Mayús derecha y Ctrl derecha; con un mando conectado, este controla a J2.</p>
+    </main>
+    <section id="start-screen" class="start-screen" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+      <div class="start-inner">
+        <div class="start-brand"><span class="brand-mark" aria-hidden="true"></span><span>ARO<strong>DRACO</strong></span></div>
+        <div class="start-content">
+          <p class="start-eyebrow">MOTORES · ÓRBITAS · PORTERÍAS</p>
+          <h2 id="menu-title">DOMINA<br><em>EL PULSO.</em></h2>
+          <p class="start-description">Conduce, salta y cruza los aros suspendidos con el balón para lanzar tiros de resonancia. Elige tu equipo y entra en la pista.</p>
+          <div class="menu-level"><strong id="menu-level-name">NIVEL 1</strong><span id="menu-level-points">0/100 PX</span><div class="level-track"><i id="menu-level-fill"></i></div><small id="next-level-reward">Nivel 2: pintura dorada</small></div>
+          <div class="start-modes">
+            <span class="start-section-label">ELIGE UN MODO</span>
+            <div class="mode-picker" role="group" aria-label="Modo de juego">
+              <button type="button" data-team-size="0" aria-pressed="false">Entrenamiento</button>
+              <button type="button" data-team-size="1" aria-pressed="true">1 vs 1</button>
+              <button type="button" data-team-size="2" aria-pressed="false">2 vs 2</button>
+              <button type="button" data-team-size="3" aria-pressed="false">3 vs 3</button>
+              <button type="button" data-team-size="-1" aria-pressed="false">Parar goles</button>
+              <button type="button" data-team-size="local" aria-pressed="false">2 jugadores</button>
+              <button type="button" data-team-size="-2" aria-pressed="false">✦ Ritual Dracónico</button>
+              <button type="button" data-team-size="-3" aria-pressed="false">⚡ Duelo de Poderes</button>
+            </div>
+            <p id="ritual-best" class="ritual-best">Mejor ritual: 0 aros</p>
+          </div>
+          <button id="play-button" class="play-button" type="button">JUGAR AHORA <span aria-hidden="true">→</span></button>
+          <p class="start-hint">WASD para conducir · Espacio para saltar · Mayús para turbo</p>
+          <button id="garage-button" class="garage-open-button" type="button">GARAJE · PERSONALIZAR COCHE <span aria-hidden="true">→</span></button>
+          <button id="settings-open-button" class="settings-open-button" type="button">Ajustes de juego</button>
+          <details class="game-credits"><summary>Créditos y autoría</summary><p>Arodraco es un juego independiente. Sus coches, pista y efectos visuales se construyen con geometría del proyecto; los sonidos se sintetizan durante la partida. Utiliza <a href="/licenses/three.LICENSE" target="_blank" rel="noopener noreferrer">Three.js</a> y <a href="/licenses/cannon-es.LICENSE" target="_blank" rel="noopener noreferrer">cannon-es</a>, ambos con licencia MIT. No está afiliado a otros juegos ni estudios.</p></details>
+        </div>
+        <div class="start-side">
+          <div class="start-art">
+            <div id="car-preview" class="car-preview" aria-hidden="true"></div>
+            <div class="preview-caption"><small>TU COCHE / VISTA PREVIA</small><strong id="preview-car-name">DEPORTIVO</strong></div>
+          </div>
+          <aside class="progress-panel" aria-label="Misiones y cajas">
+            <div class="panel-heading"><span>DESAFÍOS</span><strong>Misiones</strong></div>
+            <div class="mission-list">
+              <div class="mission" data-mission="goals"><div><strong>Goleador</strong><small>3 goles de tu equipo · Desbloquea Cometa</small></div><span class="mission-progress">0/3</span><div class="mission-track"><i></i></div></div>
+              <div class="mission" data-mission="boost"><div><strong>Turbo maestro</strong><small>Recoge 10 plataformas · Desbloquea Fénix</small></div><span class="mission-progress">0/10</span><div class="mission-track"><i></i></div></div>
+              <div class="mission" data-mission="wins"><div><strong>Campeón</strong><small>Gana 1 partido · Desbloquea Titán</small></div><span class="mission-progress">0/1</span><div class="mission-track"><i></i></div></div>
+              <div class="mission" data-mission="double-jumps"><div><strong>Acróbata</strong><small>Haz 8 dobles saltos · Desbloquea Rayo</small></div><span class="mission-progress">0/8</span><div class="mission-track"><i></i></div></div>
+              <div class="mission" data-mission="demolitions"><div><strong>Demoledor</strong><small>Demuele 1 rival · Desbloquea Furia</small></div><span class="mission-progress">0/1</span><div class="mission-track"><i></i></div></div>
+              <div class="mission" data-mission="goals-expert"><div><strong>Leyenda del gol</strong><small>10 goles de tu equipo · Desbloquea Ídolo</small></div><span class="mission-progress">0/10</span><div class="mission-track"><i></i></div></div>
+            </div>
+            <div id="box-panel" class="box-panel">
+              <span class="crate-icon" aria-hidden="true"></span>
+              <div><strong>CAJAS DE RECOMPENSA</strong><small id="box-count">3 cajas disponibles</small><small>85 % monedas · 15 % artículos · coches muy raros</small></div>
+              <button id="open-box-button" type="button">ABRIR</button>
+            </div>
+            <p id="box-result" class="box-result" role="status" hidden></p>
+            <div class="garage-heading"><span>GARAJE</span><small>Elige tu coche</small></div>
+            <div class="garage-picker" role="group" aria-label="Coche del jugador">
+              <button type="button" data-car="classic" aria-pressed="false"><i></i><strong>Clásico</strong><small>Disponible</small></button>
+              <button type="button" data-car="sport" aria-pressed="true"><i></i><strong>Deportivo</strong><small>Disponible</small></button>
+              <button type="button" data-car="comet" aria-pressed="false"><i></i><strong>Cometa</strong><small>Bloqueado</small></button>
+              <button type="button" data-car="phoenix" aria-pressed="false"><i></i><strong>Fénix</strong><small>Bloqueado</small></button>
+              <button type="button" data-car="titan" aria-pressed="false"><i></i><strong>Titán</strong><small>Bloqueado</small></button>
+              <button type="button" data-car="ray" aria-pressed="false"><i></i><strong>Rayo</strong><small>Bloqueado</small></button>
+              <button type="button" data-car="fury" aria-pressed="false"><i></i><strong>Furia</strong><small>Bloqueado</small></button>
+              <button type="button" data-car="idol" aria-pressed="false"><i></i><strong>Ídolo</strong><small>Bloqueado</small></button>
+              <button type="button" data-car="nova" aria-pressed="false"><i></i><strong>Nova</strong><small>Solo en cajas</small></button>
+              <button type="button" data-car="meteor" aria-pressed="false"><i></i><strong>Meteoro</strong><small>Solo en cajas</small></button>
+              <button type="button" data-car="vortex" aria-pressed="false"><i></i><strong>Vórtice</strong><small>Solo en cajas</small></button>
+              <button type="button" data-car="eclipse" aria-pressed="false"><i></i><strong>Eclipse</strong><small>Solo en cajas</small></button>
+              <button type="button" data-car="spectra" aria-pressed="false"><i></i><strong>Espectro</strong><small>Solo en cajas</small></button>
+              <button type="button" data-car="aurora" aria-pressed="false"><i></i><strong>Aurora</strong><small>Solo en cajas</small></button>
+              <button type="button" data-car="inferno" aria-pressed="false"><i></i><strong>Infierno</strong><small>Solo en cajas</small></button>
+              <button type="button" data-car="sovereign" aria-pressed="false"><i></i><strong>Soberano</strong><small>Solo en tienda</small></button>
+              <button type="button" data-car="phantom" aria-pressed="false"><i></i><strong>Fantasma</strong><small>Solo en tienda</small></button>
+              <button type="button" data-car="dragon" aria-pressed="false"><i></i><strong>Dragón Imperial</strong><small>Solo en tienda</small></button>
+            </div>
+            <div class="garage-heading color-heading"><span>COLOR DEL COCHE</span><small id="rival-goal-color">Portería rival: naranja</small></div>
+            <div class="color-picker" role="group" aria-label="Color del coche">
+              <button type="button" data-color="blue" aria-label="Azul, portería rival naranja" aria-pressed="true"></button>
+              <button type="button" data-color="orange" aria-label="Naranja, portería rival azul" aria-pressed="false"></button>
+              <button type="button" data-color="green" aria-label="Verde, portería rival morada" aria-pressed="false"></button>
+              <button type="button" data-color="purple" aria-label="Morado, portería rival verde" aria-pressed="false"></button>
+              <button type="button" data-color="red" aria-label="Rojo, portería rival cian" aria-pressed="false"></button>
+              <button type="button" data-color="yellow" aria-label="Amarillo, portería rival índigo" aria-pressed="false"></button>
+              <button type="button" data-color="gold" aria-label="Dorado, disponible en el nivel 2" aria-pressed="false" disabled></button>
+              <button type="button" data-color="graphite" aria-label="Grafito, disponible en el nivel 5" aria-pressed="false" disabled></button>
+              <button type="button" data-color="ice" aria-label="Hielo, disponible en el nivel 8" aria-pressed="false" disabled></button>
+              <button type="button" data-color="nebula" aria-label="Nebulosa, exclusiva de cajas" aria-pressed="false" disabled></button>
+              <button type="button" data-color="lava" aria-label="Lava, exclusiva de cajas" aria-pressed="false" disabled></button>
+              <button type="button" data-color="mint" aria-label="Menta, exclusiva de cajas" aria-pressed="false" disabled></button>
+              <button type="button" data-color="rose" aria-label="Rosa, exclusiva de cajas" aria-pressed="false" disabled></button>
+              <button type="button" data-color="ocean" aria-label="Océano, exclusiva de cajas" aria-pressed="false" disabled></button>
+              <button type="button" data-color="sunset" aria-label="Atardecer, exclusiva de cajas" aria-pressed="false" disabled></button>
+              <button type="button" data-color="pearl" aria-label="Perla, exclusiva de cajas" aria-pressed="false" disabled></button>
+              <button type="button" data-color="amethyst" aria-label="Amatista, exclusiva de cajas" aria-pressed="false" disabled></button>
+              <button type="button" data-color="cobalt" aria-label="Cobalto, exclusiva de cajas" aria-pressed="false" disabled></button>
+              <button type="button" data-color="coral" aria-label="Coral, exclusiva de cajas" aria-pressed="false" disabled></button>
+              <button type="button" data-color="royal" aria-label="Realeza, exclusiva de tienda" aria-pressed="false" disabled></button>
+            </div>
+            <div class="cosmetic-options">
+              <div><span>LLANTAS</span><div class="cosmetic-picker" role="group" aria-label="Llantas del coche"><button type="button" data-wheel="standard" aria-pressed="true">Serie</button><button type="button" data-wheel="neon" aria-pressed="false" disabled>Neón · N3</button><button type="button" data-wheel="gold" aria-pressed="false" disabled>Oro · N6</button><button type="button" data-wheel="magenta" aria-pressed="false" disabled>Plasma · N9</button><button type="button" data-wheel="prism" aria-pressed="false" disabled>Prisma</button><button type="button" data-wheel="copper" aria-pressed="false" disabled>Cobre</button><button type="button" data-wheel="glacier" aria-pressed="false" disabled>Glaciar</button><button type="button" data-wheel="venom" aria-pressed="false" disabled>Veneno</button><button type="button" data-wheel="solar" aria-pressed="false" disabled>Solar</button><button type="button" data-wheel="midnight" aria-pressed="false" disabled>Medianoche</button><button type="button" data-wheel="aurora" aria-pressed="false" disabled>Aurora</button><button type="button" data-wheel="ruby" aria-pressed="false" disabled>Rubí</button><button type="button" data-wheel="diamond" aria-pressed="false" disabled>Diamante</button></div></div>
+              <div><span>EFECTO TURBO</span><div class="cosmetic-picker" role="group" aria-label="Efecto del turbo"><button type="button" data-boost-style="standard" aria-pressed="true">Original</button><button type="button" data-boost-style="violet" aria-pressed="false" disabled>Violeta · N4</button><button type="button" data-boost-style="ember" aria-pressed="false" disabled>Fuego · N7</button><button type="button" data-boost-style="emerald" aria-pressed="false" disabled>Esmeralda · N10</button><button type="button" data-boost-style="frost" aria-pressed="false" disabled>Escarcha</button><button type="button" data-boost-style="crimson" aria-pressed="false" disabled>Carmesí</button><button type="button" data-boost-style="solar" aria-pressed="false" disabled>Solar</button><button type="button" data-boost-style="toxic" aria-pressed="false" disabled>Tóxico</button><button type="button" data-boost-style="electric" aria-pressed="false" disabled>Eléctrico</button><button type="button" data-boost-style="pink" aria-pressed="false" disabled>Rosa neón</button><button type="button" data-boost-style="starlight" aria-pressed="false" disabled>Luz estelar</button></div></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+      <section id="settings-panel" class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+        <div class="settings-header"><div><small>PERSONALIZA TU PARTIDA</small><h2 id="settings-title">AJUSTES</h2></div><button id="settings-close-button" type="button" aria-label="Cerrar ajustes">✕</button></div>
+        <div class="settings-grid">
+          <label class="settings-row">Sonido <input type="checkbox" data-setting="sound" checked></label>
+          <label class="settings-row">Música <input type="checkbox" data-setting="music" checked></label>
+          <label class="settings-row">Repetición automática de goles <input type="checkbox" data-setting="autoReplay" checked></label>
+          <label class="settings-row">Partido nocturno · neón y faros <input type="checkbox" data-setting="nightMode"></label>
+          <label class="settings-row">Campo de visión <output data-setting-output="cameraFov">68°</output><input type="range" data-setting="cameraFov" min="55" max="95" step="1" value="68"></label>
+          <label class="settings-row">Distancia de cámara <output data-setting-output="cameraDistance">9</output><input type="range" data-setting="cameraDistance" min="6" max="15" step="1" value="9"></label>
+          <label class="settings-row">Suavidad de cámara <output data-setting-output="cameraSmoothing">5</output><input type="range" data-setting="cameraSmoothing" min="2" max="12" step="1" value="5"></label>
+          <label class="settings-row">Sensibilidad de giro <output data-setting-output="steeringSensitivity">1,0</output><input type="range" data-setting="steeringSensitivity" min="0.5" max="1.5" step="0.1" value="1"></label>
+          <label class="settings-row">Zona muerta del mando <output data-setting-output="gamepadDeadzone">0,18</output><input type="range" data-setting="gamepadDeadzone" min="0.05" max="0.35" step="0.01" value="0.18"></label>
+          <label class="settings-row">Dificultad de entrenamiento <select data-setting="trainingDifficulty"><option value="easy">Fácil</option><option value="normal" selected>Normal</option><option value="hard">Difícil</option></select></label>
+        </div>
+        <h3>TECLAS</h3>
+        <div class="bindings-grid">
+          <label>Acelerar <button type="button" data-bind="forward"></button></label>
+          <label>Frenar <button type="button" data-bind="reverse"></button></label>
+          <label>Izquierda <button type="button" data-bind="left"></button></label>
+          <label>Derecha <button type="button" data-bind="right"></button></label>
+          <label>Turbo <button type="button" data-bind="boost"></button></label>
+          <label>Saltar <button type="button" data-bind="jump"></button></label>
+          <label>Derrapar <button type="button" data-bind="drift"></button></label>
+          <label>Mirar balón <button type="button" data-bind="ballCamera"></button></label>
+          <label>Primera persona <button type="button" data-bind="firstPerson"></button></label>
+          <label>Pausa <button type="button" data-bind="pause"></button></label>
+          <label>Reiniciar <button type="button" data-bind="restart"></button></label>
+          <label>Recolocar balón <button type="button" data-bind="trainingReset"></button></label>
+          <label>Nuevo pase/tiro <button type="button" data-bind="trainingServe"></button></label>
+        </div>
+        <p id="binding-hint" class="binding-hint" role="status">Pulsa una tecla para cambiar cada control. Escape cancela.</p>
+        <p class="gamepad-hint">Mando: stick izquierdo para girar, gatillos para acelerar y frenar, A saltar; A otra vez con una dirección emite el pulso. B turbo, X derrapar, Y mirar balón, stick derecho para primera persona, Start pausa.</p>
+      </section>
+    </section>
+    <section id="garage-screen" class="garage-screen" role="dialog" aria-modal="true" aria-labelledby="garage-title" hidden>
+      <div class="garage-inner">
+        <div class="garage-header"><div><small>ARODRACO / TU COLECCIÓN</small><h2 id="garage-title">TU GARAJE</h2><p>Prepara tu coche para el próximo partido.</p></div><button id="garage-close-button" type="button">← VOLVER AL MENÚ</button></div>
+        <div class="garage-layout"><div id="garage-showcase" class="garage-showcase"></div><div id="garage-controls" class="garage-controls">
+          <div class="garage-heading"><span>ACABADO DE CARROCERÍA</span><small>Disponible para todos los coches</small></div>
+          <div class="cosmetic-picker garage-extra-picker" role="group" aria-label="Acabado de carrocería"><button type="button" data-finish="gloss" aria-pressed="true">Brillo</button><button type="button" data-finish="matte" aria-pressed="false">Mate</button><button type="button" data-finish="chrome" aria-pressed="false">Cromo</button></div>
+          <div class="garage-heading"><span>VINILO</span><small>Disponible para todos los coches</small></div>
+          <div class="cosmetic-picker garage-extra-picker" role="group" aria-label="Vinilo del coche"><button type="button" data-decal="none" aria-pressed="true">Sin vinilo</button><button type="button" data-decal="stripes" aria-pressed="false">Rayas</button><button type="button" data-decal="bolt" aria-pressed="false">Rayo</button></div>
+          <div class="garage-heading"><span>ANIMACIÓN DE GOL</span><small>Compra y equipa una celebración</small></div>
+          <div class="cosmetic-picker goal-picker" role="group" aria-label="Animación de gol"></div>
+          <section class="shop-panel" aria-labelledby="shop-title"><div class="shop-heading"><div><small>EDICIÓN EXCLUSIVA</small><h3 id="shop-title">TIENDA</h3></div><strong id="coin-balance">0 ◈</strong></div><p>Consigue monedas en las cajas. Estos artículos solo se venden aquí.</p><div id="shop-items" class="shop-items"></div><p id="shop-result" class="shop-result" role="status" aria-live="polite"></p></section>
+        </div></div>
+      </div>
+    </section>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
